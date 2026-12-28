@@ -3,8 +3,9 @@
 # deshalb fragt der Laptop selbst: alle 30 Sekunden «Gibt es ein neues Image?».
 #
 #   1. Image des Kanals «main» laden
-#   2. Ist es neu: App damit starten und auf den Healthcheck warten
-#   3. Bleibt die App ungesund: vorherige Version wieder starten
+#   2. Ist es neu, aber die Datenbank nicht gesund: Update verschieben
+#   3. Sonst App damit starten und auf den Healthcheck warten
+#   4. Bleibt die App ungesund: vorherige Version wieder starten
 set -u
 
 KANAL="${KANAL:?KANAL fehlt}"        # z. B. ghcr.io/name/betriebslogbuch:main
@@ -12,7 +13,13 @@ INTERVALL="${INTERVALL:-30}"         # Sekunden zwischen zwei Abfragen
 WARTEZEIT="${WARTEZEIT:-90}"         # so lange darf die neue Version brauchen
 ABLAGE="${KANAL%:*}"                 # Name ohne Tag
 
-log() { echo "$(date '+%d.%m.%Y %H:%M:%S') $*"; }
+PROTOKOLL="${PROTOKOLL:-/protokoll/aktualisierer.log}"  # bleibt erhalten, wenn der Container ersetzt wird
+
+log() {
+  zeile="$(date '+%d.%m.%Y %H:%M:%S') $*"
+  echo "$zeile"
+  { echo "$zeile" >>"$PROTOKOLL"; } 2>/dev/null || echo "WARNUNG: $PROTOKOLL ist nicht beschreibbar"
+}
 dc() { docker compose -f /deploy/compose.yaml -f /deploy/compose.live.yaml "$@"; }
 id() { docker image inspect -f '{{.Id}}' "$1" 2>/dev/null; }
 commit() { docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$1" | cut -c1-7; }
@@ -20,7 +27,13 @@ commit() { docker inspect -f '{{index .Config.Labels "org.opencontainers.image.r
 # Startet genau das angegebene Image und wartet, bis es gesund ist.
 starte() { APP_IMAGE="$1" dc up -d --no-deps --wait --wait-timeout "$WARTEZEIT" app >/tmp/start 2>&1; }
 
+db_status() {
+  db=$(dc ps -q db)
+  if [ -n "$db" ]; then docker inspect -f '{{.State.Health.Status}}' "$db"; else echo "gestoppt"; fi
+}
+
 abgelehnt=""
+verschoben=""
 log "Aktualisierer gestartet, Kanal $KANAL, alle ${INTERVALL}s"
 
 while true; do
@@ -44,6 +57,16 @@ while true; do
   if [ "$neu" = "$alt" ] || [ "$neu" = "$abgelehnt" ]; then continue; fi
 
   von=$(commit "$container"); nach=$(commit "$KANAL")
+
+  # Der Healthcheck der App braucht die Datenbank. Ist sie gestört, würde auch eine gute Version durchfallen.
+  datenbank=$(db_status)
+  if [ "$datenbank" != healthy ]; then
+    [ "$verschoben" = "$neu" ] || log "Update $von -> $nach verschoben: Datenbank ist nicht gesund ($datenbank)"
+    verschoben="$neu" # nur einmal melden, nicht alle 30 Sekunden
+    continue
+  fi
+  verschoben=""
+
   log "Neue Version gefunden: $von -> $nach"
   beginn=$(date +%s)
   if starte "$KANAL"; then

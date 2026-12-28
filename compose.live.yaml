@@ -30,6 +30,8 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./:/deploy:ro
+      # Log-Datei mit Zeit, Version und Ergebnis jeder Aktualisierung.
+      - ./protokolle:/protokoll
     network_mode: none
     restart: unless-stopped
     logging: *log

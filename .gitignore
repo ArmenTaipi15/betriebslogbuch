@@ -8,6 +8,9 @@ db_passwort
 # Datenbank-Sicherungen enthalten Daten und gehören nicht ins Repository
 sicherungen/
 
+# Log-Datei des Aktualisierers, entsteht im Live-Betrieb
+protokolle/
+
 # Nur das fertige Video einchecken, keine Zwischenschritte
 nachweise/video/*
 !nachweise/video/nachweisvideo.mp4
