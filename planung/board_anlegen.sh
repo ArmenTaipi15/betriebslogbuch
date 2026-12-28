@@ -123,7 +123,7 @@ task 'Sprint 1' 'T4.3 Architekturskizze gegen den laufenden Stand prüfen' 2027-
 **Endtermin:** 03.01.2027  
 **Aufwand:** 1 h'
 
-story 'Sprint 2' 'US-5 Push bringt neue Version live' 2027-01-06 3.5 'Als Betriebsverantwortlicher möchte ich, dass ein Push auf main ohne Handarbeit live geht, damit Änderungen schnell und immer gleich ausgeliefert werden.
+story 'Sprint 2' 'US-5 Push bringt neue Version live' 2027-01-06 4 'Als Betriebsverantwortlicher möchte ich, dass ein Push auf main ohne Handarbeit live geht, damit Änderungen schnell und immer gleich ausgeliefert werden.
 
 **Bezug:** Muss-Punkt 4
 
@@ -142,6 +142,10 @@ task 'Sprint 2' 'T5.3 TF-05 und TF-07 durchführen und belegen' 2027-01-06 1.5 '
 
 **Endtermin:** 06.01.2027  
 **Aufwand:** 1.5 h'
+task 'Sprint 2' 'T5.4 TF-09 durchführen und belegen' 2027-01-06 0.5 'Rückfall auf dem Laptop mit einer absichtlich defekten Version testen, Protokoll ablegen.
+
+**Endtermin:** 06.01.2027  
+**Aufwand:** 0.5 h'
 
 story 'Sprint 2' 'US-6 Öffentlich erreichbar' 2027-01-06 1.5 'Als besuchende Person möchte ich das Betriebslogbuch über eine öffentliche Adresse öffnen, damit ich es ohne Installation nutzen kann.
 
@@ -154,7 +158,7 @@ task 'Sprint 2' 'T6.1 Cloudflare Quick Tunnel starten' 2027-01-05 1 'Tunnel star
 
 **Endtermin:** 05.01.2027  
 **Aufwand:** 1 h'
-task 'Sprint 2' 'T6.2 TF-01 durchführen und belegen' 2027-01-06 0.5 'Zugriff mit dem Handy über Mobilfunk testen, Screenshot und Protokoll ablegen.
+task 'Sprint 2' 'T6.2 TF-01 durchführen und belegen' 2027-01-06 0.5 'Zugriff von einer GitHub-Maschine ausserhalb des eigenen Netzes testen, Screenshot und Protokoll ablegen.
 
 **Endtermin:** 06.01.2027  
 **Aufwand:** 0.5 h'
