@@ -134,7 +134,7 @@ def health():
     """Gesund ist die App nur, wenn sie auch wirklich Daten lesen kann."""
     try:
         with datenbank() as db:
-            db.execute("SELECT 1 FROM gibt_es_nicht LIMIT 1")
+            db.execute("SELECT 1 FROM eintrag LIMIT 1")
     except (psycopg.Error, OSError):
         app.logger.exception("Healthcheck fehlgeschlagen")
         return jsonify(
