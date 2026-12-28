@@ -51,9 +51,14 @@ def aufnahme(a):
             try:
                 app.goto(a.adresse, timeout=6000)
             except Error:  # Ein Ausfall soll im Video zu sehen sein
-                app.set_content(
-                    "<p style='font:24px Arial;padding:60px'>Keine Antwort von der App</p>"
-                )
+                for _ in range(5):
+                    try:
+                        app.set_content(
+                            "<p style='font:24px Arial;padding:60px'>Keine Antwort von der App</p>"
+                        )
+                        return
+                    except Error:  # der abgebrochene Seitenaufruf läuft noch nach
+                        time.sleep(0.2)
 
         def foto():
             try:
