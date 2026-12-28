@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Führt die Testfälle des Berichts auf dem Laptop durch und schreibt Protokolle
-# nach nachweise/. Aufruf: bash scripts/nachweis.sh tf01   (tf01 bis tf05, tf08)
+# nach nachweise/. Aufruf: bash scripts/nachweis.sh tf01   (tf01 bis tf05, tf08, tf09)
 #
 # Das Skript misst nur. Ob ein Test bestanden ist, beurteilt der Mensch.
 set -uo pipefail
@@ -84,9 +84,11 @@ tf05() {
 
 tf08() { schritt "Sichern und Wiederherstellung prüfen"; bash scripts/sicherung.sh; }
 
+tf09() { bash scripts/rueckfall.sh; }
+
 case "${1:-}" in
-  tf01|tf02|tf03|tf04|tf05|tf08) ;;
-  *) echo "Aufruf: bash scripts/nachweis.sh tf01|tf02|tf03|tf04|tf05|tf08"; exit 2 ;;
+  tf01|tf02|tf03|tf04|tf05|tf08|tf09) ;;
+  *) echo "Aufruf: bash scripts/nachweis.sh tf01|tf02|tf03|tf04|tf05|tf08|tf09"; exit 2 ;;
 esac
 mkdir -p nachweise
 datei="nachweise/${1}_$(date +%Y%m%d-%H%M%S).txt"

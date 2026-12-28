@@ -1,0 +1,17 @@
+# Zusatz nur für TF-09 (scripts/rueckfall.sh). Startet neben der Live-App, ohne sie zu berühren.
+services:
+  # Ersetzt ghcr.io im Test. Nur auf diesem Gerät erreichbar, Inhalt nur im Arbeitsspeicher.
+  registry:
+    image: registry:3.1.5
+    ports: ["127.0.0.1:15050:5000"]
+    tmpfs: ["/var/lib/registry"]
+
+  aktualisierer:
+    environment:
+      COMPOSE_PROJECT_NAME: rueckfall
+      APP_PORT: ${APP_PORT}
+    volumes:
+      - protokoll:/protokoll
+
+volumes:
+  protokoll: {}

@@ -51,6 +51,7 @@ flowchart LR
 | `compose.live.yaml` | Zusatz für den Laptop: Tunnel und Aktualisierer, folgt `main` |
 | `scripts/aktualisierer.sh` | Holt neue Versionen, prüft den Healthcheck, rollt bei Fehlern zurück |
 | `scripts/nachweis.sh` | Führt die Testfälle aus und schreibt Protokolle nach `nachweise/` |
+| `scripts/rueckfall.sh` | Testet mit einer absichtlich defekten Version, ob die alte wiederkommt (TF-09) |
 | `scripts/sicherung.sh` | Sichert die Datenbank und prüft die Wiederherstellung |
 | `.github/workflows/bauen.yml` | Prüft, baut, testet und veröffentlicht bei jedem Push auf `main` |
 | `.github/workflows/freigeben.yml` | Macht aus einem getesteten Image eine feste Version |
