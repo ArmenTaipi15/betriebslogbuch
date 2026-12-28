@@ -1,0 +1,34 @@
+# Spielt die Drittperson: fremde, leere Maschine ohne Anmeldung bei der Registry.
+# Von Hand starten, sobald die Version freigegeben und das Package öffentlich ist.
+name: Abnahme als Drittperson
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Freigegebene Version
+        default: 1.0.0
+
+permissions:
+  contents: read
+
+jobs:
+  abnahme:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ inputs.version }}
+          persist-credentials: false
+      - name: Starten wie in der Anleitung
+        run: docker compose up -d
+      - name: Funktion prüfen
+        run: |
+          for _ in $(seq 1 60); do curl -sf http://localhost:8080/health && break; sleep 2; done
+          curl -sf http://localhost:8080/health | grep -q "$(git rev-parse HEAD)"
+          curl -sf -o /dev/null --data-urlencode "text=Abnahme als Drittperson" http://localhost:8080/eintrag
+          curl -sf http://localhost:8080/ | grep "Abnahme als Drittperson"
+          docker compose ps
+          docker compose images app

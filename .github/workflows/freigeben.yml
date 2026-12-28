@@ -1,0 +1,44 @@
+# Ein Tag wie v1.0.0 gibt ein bereits getestetes Image frei. Es wird nicht neu gebaut:
+# Die abgegebene Version ist bitgenau die, die vorher auf main gelaufen ist.
+name: Freigeben
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  freigeben:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Getestetes Image mit der Versionsnummer versehen
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"; VERSION="${GITHUB_REF_NAME#v}"
+          grep -q "$IMAGE:$VERSION}" compose.yaml ||
+            { echo "::error::compose.yaml verweist nicht auf $IMAGE:$VERSION"; exit 1; }
+          if docker buildx imagetools inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then
+            echo "::error::Version $VERSION gibt es schon. Freigegebene Versionen werden nie überschrieben."; exit 1
+          fi
+          for _ in $(seq 1 60); do
+            docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" >/dev/null 2>&1 && break
+            echo "Warte, bis die Pipeline das Image zu $GITHUB_SHA gebaut hat"; sleep 15
+          done
+          docker buildx imagetools create -t "$IMAGE:$VERSION" "$IMAGE:sha-$GITHUB_SHA"
+          DIGEST=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{.Manifest.Digest}}')
+          {
+            echo "## Freigegeben"
+            echo "- Version: $IMAGE:$VERSION"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Digest: $DIGEST"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,35 @@
+# Zusatz für den Laptop im Live-Betrieb:
+#   docker compose -f compose.yaml -f compose.live.yaml up -d
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  app:
+    image: ${APP_IMAGE:-${KANAL:-ghcr.io/dein-github-name/betriebslogbuch:main}}
+
+  # Baut von innen nach aussen eine Verbindung zu Cloudflare auf. Kein Port wird geöffnet.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate --url http://app:8080
+    depends_on:
+      app: { condition: service_healthy }
+    networks: [aussen]
+    restart: unless-stopped
+    logging: *log
+
+  # Holt neue Versionen von main. Der Docker-Socket gibt sehr weitgehende Rechte,
+  # deshalb hat dieser Container kein Netzwerk: Den Download macht der Docker-Dienst.
+  aktualisierer:
+    image: docker:29.10.2-cli
+    command: ["sh", "/deploy/scripts/aktualisierer.sh"]
+    environment:
+      KANAL: ${KANAL:-ghcr.io/dein-github-name/betriebslogbuch:main}
+      INTERVALL: ${INTERVALL:-30}
+      TZ: CET-1CEST,M3.5.0,M10.5.0/3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/deploy:ro
+    network_mode: none
+    restart: unless-stopped
+    logging: *log

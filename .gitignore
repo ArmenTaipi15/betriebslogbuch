@@ -1,0 +1,20 @@
+# Zugangsdaten
+.env
+.env.*
+*.pem
+*.key
+db_passwort
+
+# Datenbank-Sicherungen enthalten Daten und gehören nicht ins Repository
+sicherungen/
+
+# Nur das fertige Video einchecken, keine Zwischenschritte
+nachweise/video/*
+!nachweise/video/nachweisvideo.mp4
+
+# Lokales
+lokal/
+__pycache__/
+.venv/
+.pytest_cache/
+.claude/settings.local.json

@@ -1,0 +1,36 @@
+# Prüft die öffentliche Adresse von einer Maschine ausserhalb des eigenen Netzes.
+# Aufruf: gh workflow run von_aussen.yml -f adresse=https://….trycloudflare.com
+name: Zugriff von aussen
+
+on:
+  workflow_dispatch:
+    inputs:
+      adresse:
+        description: Adresse des Quick Tunnels
+        required: true
+
+permissions: {}
+
+jobs:
+  zugriff:
+    runs-on: ubuntu-24.04
+    env:
+      ADRESSE: ${{ inputs.adresse }}
+    steps:
+      - name: Seite öffnen und Eintrag speichern
+        run: |
+          [[ "$ADRESSE" =~ ^https://[a-z0-9-]+\.trycloudflare\.com$ ]] || { echo "::error::Keine Quick-Tunnel-Adresse"; exit 1; }
+          marke="Von aussen, Lauf $GITHUB_RUN_ID"
+          {
+            echo "Maschine: $(uname -n), öffentliche Adresse der Maschine: $(curl -s https://api.ipify.org)"
+            echo "Zeit: $(TZ=Europe/Zurich date '+%d.%m.%Y %H:%M:%S')"
+            echo "Healthcheck: $(curl -sf -w ' HTTP %{http_code}' "$ADRESSE/health" | tr -d '\n')"
+            echo "Eintrag «$marke»: HTTP $(curl -s -o /dev/null -w '%{http_code}' --data-urlencode "text=$marke" "$ADRESSE/eintrag")"
+            echo "Seite enthält ihn: $(curl -s "$ADRESSE/" | grep -c "$marke")-mal"
+          } | tee von_aussen.txt
+          grep -q 'HTTP 303' von_aussen.txt
+          google-chrome --headless=new --hide-scrollbars --window-size=1000,800 --screenshot=von_aussen.png "$ADRESSE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: von_aussen
+          path: von_aussen.*

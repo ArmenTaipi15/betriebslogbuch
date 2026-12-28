@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Betriebslogbuch</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}?v={{ commit }}">
+</head>
+<body>
+<main>
+  <h1>Betriebslogbuch</h1>
+  <p class="ansage">{{ ansage }}</p>
+
+  <dl class="status">
+    <div><dt>Commit</dt><dd>{{ commit }}</dd></div>
+    <div><dt>Image gebaut</dt><dd>{{ gebaut }}</dd></div>
+    <div><dt>App gestartet</dt><dd>{{ gestartet.strftime('%d.%m.%Y %H:%M:%S') }}</dd></div>
+    <div><dt>Container</dt><dd>{{ container }}</dd></div>
+    <div><dt>Einträge total</dt><dd>{{ total if total is not none else '–' }}</dd></div>
+  </dl>
+
+  {% if meldung %}<p class="meldung" role="alert">{{ meldung }}</p>{% endif %}
+
+  <form method="post" action="/eintrag">
+    <label for="text">Neuer Eintrag</label>
+    <div class="zeile">
+      <input id="text" name="text" maxlength="{{ max_zeichen }}" required autocomplete="off">
+      <button>Speichern</button>
+    </div>
+    <p class="hinweis">Demo ohne Anmeldung: Einträge sind öffentlich. Bitte keine Personendaten erfassen.</p>
+  </form>
+
+  <ol class="liste">
+    {% for id, text, zeit in eintraege %}
+    <li><span class="nr">#{{ id }}</span> <time>{{ zeit.strftime('%d.%m.%Y %H:%M:%S') }}</time> <span>{{ text }}</span></li>
+    {% else %}
+    <li class="leer">Noch keine Einträge.</li>
+    {% endfor %}
+  </ol>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+:root { --dunkel: #0b3b3c; --linie: #d5dede; --hell: #eef4f3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f7f9f9; color: #1c2526; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { margin: 0; color: var(--dunkel); font-size: 30px; }
+.ansage { margin: 4px 0 20px; font-size: 18px; }
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin: 0 0 24px;
+  padding: 14px 16px; background: var(--dunkel); color: #fff; border-radius: 8px; }
+.status dt { font-size: 12px; opacity: .8; }
+.status dd { margin: 0; font-family: ui-monospace, monospace; font-size: 14px; overflow-wrap: anywhere; }
+.meldung { padding: 10px 14px; background: #fdecea; border: 1px solid #e2a29b; border-radius: 6px; }
+label { font-weight: 600; }
+.zeile { display: flex; gap: 8px; margin-top: 4px; }
+input { flex: 1; min-width: 0; padding: 10px; border: 1px solid #8fa3a3; border-radius: 6px; font: inherit; }
+button { padding: 10px 18px; border: 0; border-radius: 6px; background: var(--dunkel); color: #fff; font: inherit; cursor: pointer; }
+.hinweis { margin: 6px 0 0; font-size: 13px; color: #526162; }
+.liste { list-style: none; margin: 24px 0 0; padding: 0; }
+.liste li { padding: 10px 0; border-top: 1px solid var(--linie); overflow-wrap: anywhere; }
+.nr { color: #526162; }
+time { margin: 0 8px; font-size: 14px; color: #526162; }
+.leer { color: #526162; }

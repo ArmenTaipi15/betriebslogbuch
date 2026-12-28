@@ -1,0 +1,77 @@
+# Abgegebene Version: startet überall mit «docker compose up -d», ohne Anpassung.
+# Danach: http://localhost:8080
+name: betriebslogbuch
+
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  # Läuft einmal kurz: erzeugt beim ersten Start ein zufälliges Datenbank-Passwort.
+  # So steht nie ein Passwort im Repository, und niemand muss eines eintragen.
+  geheimnis:
+    image: postgres:17.12-alpine3.25
+    network_mode: none
+    entrypoint: ["/bin/sh", "-euc"]
+    command:
+      - |
+        cd /geheimnis
+        if [ -s db_passwort ]; then echo "Passwort vorhanden"; exit 0; fi
+        head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > neu
+        chmod 0444 neu
+        mv neu db_passwort
+        echo "Passwort erzeugt"
+    volumes:
+      - geheimnis:/geheimnis
+    logging: *log
+
+  db:
+    image: postgres:17.12-alpine3.25
+    depends_on:
+      geheimnis: { condition: service_completed_successfully }
+    environment:
+      POSTGRES_DB: logbuch
+      POSTGRES_USER: logbuch
+      POSTGRES_PASSWORD_FILE: /run/geheimnis/db_passwort
+      POSTGRES_INITDB_ARGS: --encoding=UTF8
+    volumes:
+      - daten:/var/lib/postgresql/data
+      - geheimnis:/run/geheimnis:ro
+    networks: [intern]
+    # Über TCP prüfen: Während der Ersteinrichtung antwortet Postgres nur auf dem Socket.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "logbuch", "-d", "logbuch"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    logging: *log
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/dein-github-name/betriebslogbuch:1.0.0}
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DB_HOST: db
+      DB_PASSWORT_DATEI: /run/geheimnis/db_passwort
+    volumes:
+      - geheimnis:/run/geheimnis:ro
+    networks: [intern, aussen]
+    # Nur auf dem eigenen Gerät erreichbar, nicht im WLAN.
+    ports: ["127.0.0.1:${APP_PORT:-8080}:8080"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: *log
+
+networks:
+  # «internal»: Die Datenbank hat keinen Weg ins Internet und ist nur für die App sichtbar.
+  intern: { internal: true }
+  aussen: {}
+
+volumes:
+  daten: {}
+  geheimnis: {}

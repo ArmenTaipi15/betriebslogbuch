@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash scripts/nachweis.sh *)",
+      "Bash(bash scripts/werkzeug.sh *)",
+      "Bash(bash scripts/video.sh szene 1)",
+      "Bash(bash scripts/video.sh szene 2)",
+      "Bash(bash scripts/video.sh szene 3)",
+      "Bash(bash scripts/video.sh szene 4)",
+      "Bash(bash scripts/video.sh schnitt)",
+      "Bash(APP_IMAGE=betriebslogbuch:test bash tests/rauchtest.sh)",
+      "Bash(docker build -t betriebslogbuch:test .)",
+      "Bash(docker compose ps *)",
+      "Bash(docker version *)",
+      "Bash(docker network inspect *)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(gh auth status *)",
+      "Bash(gh api user *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run watch *)",
+      "Bash(gh run download *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git tag *)",
+      "Bash(gh repo *)",
+      "Bash(gh workflow run *)",
+      "Bash(gh project *)",
+      "Bash(bash planung/board_anlegen.sh *)",
+      "Bash(bash scripts/live.sh *)",
+      "Bash(bash scripts/video.sh szene 5 *)",
+      "Bash(docker volume rm *)",
+      "Bash(docker volume prune *)",
+      "Bash(docker system *)",
+      "Bash(docker compose *down*)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
