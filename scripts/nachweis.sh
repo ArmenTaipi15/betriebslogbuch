@@ -19,7 +19,8 @@ health() { curl -s --max-time 10 -w ' HTTP %{http_code}' "$1/health" | tr -d '\n
 status() { docker inspect -f '{{.State.Health.Status}}' "$(dc ps -q app)" 2>/dev/null; }
 warte_status() { for _ in $(seq 1 90); do [ "$(status)" = "$1" ] && break; sleep 1; done; echo "Docker-Status der App: $(status)"; }
 container() { docker ps -a --filter "label=com.docker.compose.project=betriebslogbuch" --format '{{.Label "com.docker.compose.service"}}  {{.ID}}  {{.Status}}' | sort | grep -E '^(app|db) '; }
-eintrag() { echo "Eintrag «$2»: HTTP $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --data-urlencode "text=$2" "$1/eintrag")"; }
+# Text über die Standardeingabe: curl unter Windows zerstört Umlaute in Argumenten.
+eintrag() { echo "Eintrag «$2»: HTTP $(printf %s "$2" | curl -s -o /dev/null -w '%{http_code}' --max-time 10 --data-urlencode "text@-" "$1/eintrag")"; }
 suche() { echo "Seite enthält «$2»: $(curl -s --max-time 10 "$1/" | grep -c "$2")-mal"; }
 
 tf01() {

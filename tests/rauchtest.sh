@@ -36,7 +36,8 @@ warte_status healthy
 ok "App ist gesund, /health liefert 200"
 
 echo "2 Daten überleben neue Container"
-[ "$(curl -s -o /dev/null -w '%{http_code}' --data-urlencode "text=$MARKE" "$URL/eintrag")" = 303 ] || schluss "Eintrag speichern"
+# Text über die Standardeingabe: curl unter Windows zerstört Umlaute in Argumenten.
+[ "$(printf %s "$MARKE" | curl -s -o /dev/null -w '%{http_code}' --data-urlencode "text@-" "$URL/eintrag")" = 303 ] || schluss "Eintrag speichern"
 vorher=$(dc ps -q app db | sort | tr '\n' ' ')
 dc down >/dev/null 2>&1
 dc up -d >/dev/null 2>&1
