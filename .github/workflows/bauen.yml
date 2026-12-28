@@ -60,6 +60,7 @@ jobs:
             APP_COMMIT=${{ github.sha }}
             APP_GEBAUT=${{ env.GEBAUT }}
       - name: Rauchtest mit App und Datenbank
+        timeout-minutes: 10 # ein hängender Lauf bricht ab. Bei Download-Fehlern neu starten, Test nicht ausschalten.
         run: APP_IMAGE=betriebslogbuch:test bash tests/rauchtest.sh
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
