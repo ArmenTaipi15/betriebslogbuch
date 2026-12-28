@@ -7,18 +7,23 @@ export MSYS_NO_PATHCONV=1
 TITEL="Betriebslogbuch ATL1"
 REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 
-if gh project list --owner "@me" --format json --jq '.projects[].title' | grep -qxF "$TITEL"; then
+# Ein leeres Projekt aus einem abgebrochenen Lauf wird weiterverwendet, ein gefülltes nie.
+NR=$(gh project list --owner "@me" --format json --jq "[.projects[] | select(.title == \"$TITEL\")][0].number // empty")
+if [ -n "$NR" ] && [ "$(gh project item-list "$NR" --owner "@me" --format json --jq .totalCount)" != 0 ]; then
   echo "Das Projekt «$TITEL» gibt es schon. Abbruch, damit nichts doppelt entsteht."; exit 1
 fi
 
 gh label create "User Story" --color 0B3B3C --force >/dev/null
 gh label create "Task" --color 7FB5A8 --force >/dev/null
-gh api "repos/$REPO/milestones" -f title='Sprint 1' -f due_on="2027-01-03T12:00:00Z" -f description='28.12.2026 bis 03.01.2027: Basis steht: automatisch gebaut, lokal lauffähig, Daten sicher, Zustand erkennbar' >/dev/null
-gh api "repos/$REPO/milestones" -f title='Sprint 2' -f due_on="2027-01-10T12:00:00Z" -f description='04.01.2027 bis 10.01.2027: Öffentlich, automatisch aktualisiert, nachgewiesen und abgegeben' >/dev/null
+meilenstein() { # nur anlegen, wenn es ihn noch nicht gibt
+  gh api "repos/$REPO/milestones?state=all" --jq '.[].title' | grep -qxF "$1" || gh api "repos/$REPO/milestones" -f title="$1" "${@:2}"
+}
+meilenstein 'Sprint 1' -f due_on="2027-01-03T12:00:00Z" -f description='28.12.2026 bis 03.01.2027: Basis steht: automatisch gebaut, lokal lauffähig, Daten sicher, Zustand erkennbar' >/dev/null
+meilenstein 'Sprint 2' -f due_on="2027-01-10T12:00:00Z" -f description='04.01.2027 bis 10.01.2027: Öffentlich, automatisch aktualisiert, nachgewiesen und abgegeben' >/dev/null
 
-NR=$(gh project create --owner "@me" --title "$TITEL" --format json --jq .number)
+[ -n "$NR" ] || NR=$(gh project create --owner "@me" --title "$TITEL" --format json --jq .number)
 PID=$(gh project list --owner "@me" --format json --jq ".projects[] | select(.number == $NR) | .id")
-gh project link "$NR" --owner "@me" --repo "$REPO" >/dev/null
+gh project link "$NR" --owner "${REPO%%/*}" --repo "$REPO" >/dev/null
 gh project field-create "$NR" --owner "@me" --name "Sprint" --data-type SINGLE_SELECT --single-select-options "Sprint 1,Sprint 2" >/dev/null
 gh project field-create "$NR" --owner "@me" --name "Endtermin" --data-type DATE >/dev/null
 gh project field-create "$NR" --owner "@me" --name "Aufwand (h)" --data-type NUMBER >/dev/null
@@ -192,11 +197,11 @@ task 'Sprint 2' 'T7.5 Bericht prüfen, als PDF ablegen und abgeben' 2027-01-09 2
 **Aufwand:** 2.5 h'
 
 # Board-Ansicht mit einer Spalte pro Sprint. Gelingt das nicht, bleibt die Tabellenansicht.
-NUTZER=$(gh api user --jq '"\(.id) \(.login)"')
-felder() { gh api "users/${NUTZER#* }/projectsV2/$NR/fields" --jq "[.[] | select($1) | .id] | join(\",\")"; }
+NUTZER="${REPO%%/*}"
+felder() { gh api "users/$NUTZER/projectsV2/$NR/fields" --jq "[.[] | select($1) | .id] | join(\",\")"; }
 if SPALTE=$(felder '.name == "Sprint"') && SICHTBAR=$(felder '.name == "Title" or .name == "Status" or .name == "Endtermin" or .name == "Aufwand (h)"') &&
   printf '{"name":"Sprint-Board","layout":"board","vertical_group_by":[%s],"visible_fields":[%s]}' "$SPALTE" "$SICHTBAR" |
-  gh api -X POST "users/${NUTZER% *}/projectsV2/$NR/views" --input - --jq '"Ansicht: \(.html_url // .value.html_url)"'; then :; else
+  gh api -X POST "users/$NUTZER/projectsV2/$NR/views" --input - --jq '"Ansicht: \(.html_url // .value.html_url)"'; then :; else
   echo "Die Board-Ansicht liess sich nicht automatisch anlegen. Im Projekt: New view, Board, Column by Sprint."
 fi
 gh project edit "$NR" --owner "@me" --visibility PUBLIC >/dev/null
