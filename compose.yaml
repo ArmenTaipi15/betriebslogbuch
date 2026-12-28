@@ -50,7 +50,7 @@ services:
     logging: *log
 
   app:
-    image: ${APP_IMAGE:-ghcr.io/dein-github-name/betriebslogbuch:1.0.0}
+    image: ${APP_IMAGE:-ghcr.io/armentaipi15/betriebslogbuch:1.0.0}
     depends_on:
       db: { condition: service_healthy }
     environment:

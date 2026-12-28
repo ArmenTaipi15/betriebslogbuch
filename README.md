@@ -9,7 +9,7 @@ vom Push auf `main` bis zur öffentlich erreichbaren neuen Version, ohne Handarb
 Voraussetzung: Docker mit Compose (z. B. Docker Desktop). Konfiguration und Zugangsdaten sind nicht nötig.
 
 ```bash
-git clone https://github.com/dein-github-name/betriebslogbuch.git
+git clone https://github.com/armentaipi15/betriebslogbuch.git
 cd betriebslogbuch
 docker compose up -d
 ```

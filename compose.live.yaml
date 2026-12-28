@@ -6,7 +6,7 @@ x-log: &log
 
 services:
   app:
-    image: ${APP_IMAGE:-${KANAL:-ghcr.io/dein-github-name/betriebslogbuch:main}}
+    image: ${APP_IMAGE:-${KANAL:-ghcr.io/armentaipi15/betriebslogbuch:main}}
 
   # Baut von innen nach aussen eine Verbindung zu Cloudflare auf. Kein Port wird geöffnet.
   tunnel:
@@ -24,7 +24,7 @@ services:
     image: docker:29.10.2-cli
     command: ["sh", "/deploy/scripts/aktualisierer.sh"]
     environment:
-      KANAL: ${KANAL:-ghcr.io/dein-github-name/betriebslogbuch:main}
+      KANAL: ${KANAL:-ghcr.io/armentaipi15/betriebslogbuch:main}
       INTERVALL: ${INTERVALL:-30}
       TZ: CET-1CEST,M3.5.0,M10.5.0/3
     volumes:
