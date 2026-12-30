@@ -1,0 +1,25 @@
+Testfall TF05, gestartet 28.12.2026 20:06:07
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner 0e63aff
+
+[28.12.2026 20:06:09] Erwarteter Commit (HEAD): 0e63aff8326d48ae5d7e83351936acbbaeaa0726
+Commit-Zeit: 28.12.2026 20:06:03, Titel: Ansage geändert: Guten Abend und viel Spass
+
+[28.12.2026 20:06:09] Live vorher (https://hardwood-wanna-output-lighter.trycloudflare.com)
+{"commit":"fd8ca2cd2a87537dee197f08b44f724ad470e884","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+[28.12.2026 20:06:10] Warte ohne Eingriff, bis dieser Commit live ist (höchstens 20 Minuten)
+[28.12.2026 20:06:11] Pipeline: null null
+[28.12.2026 20:06:16] Pipeline: in_progress 
+[28.12.2026 20:09:29] Pipeline: completed success
+
+[28.12.2026 20:09:36] Live nachher
+{"commit":"0e63aff8326d48ae5d7e83351936acbbaeaa0726","datenbank":"erreichbar","status":"ok"} HTTP 200
+Sekunden seit Testbeginn: 207
+Docker-Status der App: healthy
+
+[28.12.2026 20:09:44] Protokoll des Aktualisierers
+28.12.2026 20:00:49 Aktualisierer gestartet, Kanal ghcr.io/armentaipi15/betriebslogbuch:main, alle 30s
+28.12.2026 20:09:24 Neue Version gefunden: fd8ca2c -> 0e63aff
+28.12.2026 20:09:33 Live: 0e63aff, gesund nach 9s
+
+Beendet 28.12.2026 20:09:45

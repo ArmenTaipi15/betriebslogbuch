@@ -1,0 +1,40 @@
+Testfall TF02, gestartet 28.12.2026 19:58:39
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner bcf6d19
+
+[28.12.2026 19:58:40] Eintrag speichern
+Eintrag «TF-02 195840»: HTTP 303
+
+[28.12.2026 19:58:40] Container vorher
+app  f4d2e270575c  Up 2 minutes (healthy)
+db  0af3b5372005  Up 40 seconds (healthy)
+
+[28.12.2026 19:58:41] Teil A: Container neu starten
+ Container betriebslogbuch-app-1 Restarting 
+ Container betriebslogbuch-db-1 Restarting 
+ Container betriebslogbuch-db-1 Started 
+ Container betriebslogbuch-app-1 Started 
+Docker-Status der App: healthy
+Seite enthält «TF-02 195840»: 1-mal
+
+[28.12.2026 19:58:52] Teil B: Container löschen und neu erstellen (Volume bleibt)
+ Container betriebslogbuch-app-1 Stopping 
+ Container betriebslogbuch-app-1 Stopped 
+ Container betriebslogbuch-db-1 Stopping 
+ Container betriebslogbuch-db-1 Stopped 
+Going to remove betriebslogbuch-app-1, betriebslogbuch-db-1
+ Container betriebslogbuch-app-1 Removing 
+ Container betriebslogbuch-db-1 Removing 
+ Container betriebslogbuch-app-1 Removed 
+ Container betriebslogbuch-db-1 Removed 
+Container von app und db: 0
+ Container betriebslogbuch-geheimnis-1 Started 
+ Container betriebslogbuch-db-1 Started 
+ Container betriebslogbuch-app-1 Started 
+Docker-Status der App: healthy
+
+[28.12.2026 19:59:10] Container nachher
+app  831c7e8b6349  Up 8 seconds (healthy)
+db  2392b9187465  Up 14 seconds (healthy)
+Seite enthält «TF-02 195840»: 1-mal
+
+Beendet 28.12.2026 19:59:11

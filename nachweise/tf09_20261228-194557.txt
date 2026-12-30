@@ -1,0 +1,38 @@
+Testfall TF09, gestartet 28.12.2026 19:45:57
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner bcf6d19
+
+[28.12.2026 19:46:02] Zwei Versionen bauen: aaaaaaa funktioniert, ddddddd ist absichtlich defekt
+localhost:15050/betriebslogbuch:main
+
+[28.12.2026 19:46:32] Funktionierende Version starten und Eintrag speichern
+{"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","datenbank":"erreichbar","status":"ok"} HTTP 200
+Eintrag «TF-09 Rückfall 194559»: HTTP 303
+
+[28.12.2026 19:46:53] Defekte Version veröffentlichen, ab hier kein Eingriff mehr
+localhost:15050/betriebslogbuch:main
+
+[28.12.2026 19:46:57] Warten, bis der Aktualisierer fertig ist (höchstens 4 Minuten)
+Defekte Version war kurz aktiv: ja
+Messungen ohne gesunde Antwort: 25
+
+[28.12.2026 19:48:04] Läuft die alte Version (aaaaaaa) wieder?
+{"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","datenbank":"erreichbar","status":"ok"} HTTP 200
+Docker-Status der App: healthy
+
+[28.12.2026 19:48:05] Sind die Daten noch da?
+Seite enthält «TF-09 Rückfall 194559»: 1-mal
+
+[28.12.2026 19:48:05] Wird die defekte Version nochmals versucht? (15 Sekunden warten)
+Versuche laut Log-Datei: 1
+{"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+[28.12.2026 19:48:22] Log-Datei aktualisierer.log
+28.12.2026 19:46:47 Aktualisierer gestartet, Kanal localhost:15050/betriebslogbuch:main, alle 5s
+28.12.2026 19:47:02 Neue Version gefunden: aaaaaaa -> ddddddd
+28.12.2026 19:47:55 FEHLER: ddddddd wurde nicht gesund. Zurück auf aaaaaaa
+28.12.2026 19:48:02 Zurückgerollt: aaaaaaa läuft wieder. ddddddd wird nicht nochmals versucht.
+
+[28.12.2026 19:48:23] Blieb die Live-App unberührt?
+Ja, gleiche Container wie vorher
+
+Beendet 28.12.2026 19:48:30

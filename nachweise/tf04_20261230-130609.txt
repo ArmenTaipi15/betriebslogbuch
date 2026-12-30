@@ -1,0 +1,22 @@
+Testfall TF04, gestartet 30.12.2026 13:06:09
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner b103a17
+
+[30.12.2026 13:06:10] Ausgangslage
+Docker-Status der App: healthy
+{"commit":"b103a1766031b1d65e450420ef6a5a5b9bde0983","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+[30.12.2026 13:06:11] Datenbank stoppen
+ Container betriebslogbuch-db-1 Stopped 
+{"commit":"b103a1766031b1d65e450420ef6a5a5b9bde0983","datenbank":"nicht erreichbar","status":"fehler"} HTTP 503
+Docker-Status der App: unhealthy
+
+[30.12.2026 13:06:54] Letzte Meldung des Healthchecks
+Exit-Codes: 0 0 1 1 1 
+
+[30.12.2026 13:06:55] Datenbank starten
+ Container betriebslogbuch-geheimnis-1 Started 
+ Container betriebslogbuch-db-1 Started 
+Docker-Status der App: healthy
+{"commit":"b103a1766031b1d65e450420ef6a5a5b9bde0983","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+Beendet 30.12.2026 13:07:04

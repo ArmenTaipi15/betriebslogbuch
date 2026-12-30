@@ -1,0 +1,38 @@
+Testfall TF07, gestartet 28.12.2026 20:12:19
+
+[28.12.2026 20:12:19] Live vorher (https://hardwood-wanna-output-lighter.trycloudflare.com)
+{"commit":"0e63aff8326d48ae5d7e83351936acbbaeaa0726","datenbank":"erreichbar","status":"ok"} HTTP 200
+Image in der Registry: docker-content-digest: sha256:23e411859c2d9743f6b22810d345308c98be78d22eeb6521ca9fe03e35dce45e
+
+[28.12.2026 20:12:21] Healthcheck absichtlich auf eine Tabelle richten, die es nicht gibt
+ app/main.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+137:            db.execute("SELECT 1 FROM gibt_es_nicht LIMIT 1")
+Gepusht: 17946f07e55fc369d5158fbd8aa3c4ea3fcf898a
+
+[28.12.2026 20:12:31] Pipeline-Lauf https://github.com/ArmenTaipi15/betriebslogbuch/actions/runs/52365984887
+Ergebnis: failure
+  Rauchtest mit App und Datenbank: failure
+  Veröffentlichen (Intel/AMD und ARM): skipped
+
+[28.12.2026 20:15:37] Live nach dem roten Lauf, der Aktualisierer hat inzwischen nachgefragt
+{"commit":"0e63aff8326d48ae5d7e83351936acbbaeaa0726","datenbank":"erreichbar","status":"ok"} HTTP 200
+Image in der Registry: docker-content-digest: sha256:23e411859c2d9743f6b22810d345308c98be78d22eeb6521ca9fe03e35dce45e
+Beleg: nachweise/bilder/tf07.png
+
+[28.12.2026 20:15:52] Änderung mit git revert zurücknehmen
+Stand identisch mit 0e63aff8326d48ae5d7e83351936acbbaeaa0726
+Gepusht: bb382bcc4343927ff79ee6463f6a719176f7811b
+Lauf https://github.com/ArmenTaipi15/betriebslogbuch/actions/runs/52366603588
+Ergebnis: success
+
+[28.12.2026 20:19:17] Live nachher
+{"commit":"bb382bcc4343927ff79ee6463f6a719176f7811b","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+[28.12.2026 20:19:18] Log-Datei des Aktualisierers
+28.12.2026 20:00:49 Aktualisierer gestartet, Kanal ghcr.io/armentaipi15/betriebslogbuch:main, alle 30s
+28.12.2026 20:09:24 Neue Version gefunden: fd8ca2c -> 0e63aff
+28.12.2026 20:09:33 Live: 0e63aff, gesund nach 9s
+28.12.2026 20:19:13 Neue Version gefunden: 0e63aff -> bb382bc
+
+Beendet 28.12.2026 20:19:18

@@ -1,0 +1,10 @@
+Testfall TF08, gestartet 28.12.2026 19:45:57
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner bcf6d19
+
+[28.12.2026 19:45:59] Sichern und Wiederherstellung prüfen
+Sicherung:         sicherungen/logbuch_20261228-194559.sql.gz (839 Bytes)
+Original:          1|ea45e8447880cad531a69c8992417066
+Wiederhergestellt: 1|ea45e8447880cad531a69c8992417066
+Wiederherstellung geprüft: identisch
+
+Beendet 28.12.2026 19:46:06

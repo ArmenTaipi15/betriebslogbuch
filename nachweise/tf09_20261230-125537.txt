@@ -1,0 +1,44 @@
+Testfall TF09, gestartet 30.12.2026 12:55:37
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner 064af53
+
+[30.12.2026 12:55:41] Zwei Versionen bauen: aaaaaaa funktioniert, ddddddd ist absichtlich defekt
+localhost:15050/betriebslogbuch:main
+
+[30.12.2026 12:56:12] Funktionierende Version starten und Eintrag speichern
+{"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","datenbank":"erreichbar","status":"ok"} HTTP 200
+Eintrag «TF-09 Rückfall 125539»: HTTP 303
+
+[30.12.2026 12:56:32] Defekte Version veröffentlichen, ab hier kein Eingriff mehr
+localhost:15050/betriebslogbuch:main
+
+[30.12.2026 12:56:36] Warten, bis der Aktualisierer fertig ist (höchstens 4 Minuten)
+Defekte Version war kurz aktiv: ja
+Messungen ohne gesunde Antwort: 29
+
+[30.12.2026 12:57:40] Läuft die alte Version (aaaaaaa) wieder?
+{"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","datenbank":"erreichbar","status":"ok"} HTTP 200
+Docker-Status der App: healthy
+
+[30.12.2026 12:57:42] Sind die Daten noch da?
+Seite enthält «TF-09 Rückfall 125539»: 1-mal
+
+[30.12.2026 12:57:42] Wird die defekte Version nochmals versucht? (15 Sekunden warten)
+Versuche laut Log-Datei: 1
+{"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+[30.12.2026 12:57:58] Alles neu starten wie mit live.sh. Kommt die defekte Version zurück? (15 Sekunden warten)
+Die neuste Version wurde nicht gesund. Es startet die vorherige.
+Versuche laut Log-Datei: 1
+{"commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+[30.12.2026 12:58:20] Log-Datei aktualisierer.log
+30.12.2026 12:56:26 Aktualisierer gestartet, Kanal localhost:15050/betriebslogbuch:main, alle 5s
+30.12.2026 12:56:40 Neue Version gefunden: aaaaaaa -> ddddddd
+30.12.2026 12:57:32 FEHLER: ddddddd wurde nicht gesund. Zurück auf aaaaaaa
+30.12.2026 12:57:40 Zurückgerollt: aaaaaaa läuft wieder. ddddddd wird nicht nochmals versucht.
+30.12.2026 12:58:04 Aktualisierer gestartet, Kanal localhost:15050/betriebslogbuch:main, alle 5s
+
+[30.12.2026 12:58:20] Blieb die Live-App unberührt?
+Ja, gleiche Container wie vorher
+
+Beendet 30.12.2026 12:58:26

@@ -1,0 +1,20 @@
+Testfall TF01, gestartet 28.12.2026 19:55:42
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner bcf6d19
+
+[28.12.2026 19:55:44] Öffentliche Adresse: https://hardwood-wanna-output-lighter.trycloudflare.com
+
+[28.12.2026 19:55:44] Healthcheck über das Internet
+{"commit":"fd8ca2cd2a87537dee197f08b44f724ad470e884","datenbank":"erreichbar","status":"ok"} HTTP 200
+
+[28.12.2026 19:55:45] Eintrag über das Internet speichern
+Eintrag «TF-01 195544»: HTTP 303
+Seite enthält «TF-01 195544»: 1-mal
+
+[28.12.2026 19:55:45] Laufende Container
+SERVICE         IMAGE                                       STATUS
+aktualisierer   docker:29.10.2-cli                          Up 14 minutes
+app             ghcr.io/armentaipi15/betriebslogbuch:main   Up 14 minutes (healthy)
+db              postgres:18.7-alpine3.25                    Up 14 minutes (healthy)
+tunnel          cloudflare/cloudflared:2026.12.2            Up 3 minutes
+
+Beendet 28.12.2026 19:55:46
