@@ -33,6 +33,16 @@ def test_startseite_meldet_503_ohne_datenbank(client, monkeypatch):
     antwort = client.get("/")
     assert antwort.status_code == 503
     assert "nicht erreichbar" in antwort.text
+    assert "Einträge können derzeit nicht geladen werden." in antwort.text
+    assert "Noch keine Einträge" not in antwort.text
+
+
+def test_leeres_logbuch_meldet_keine_eintraege(client, monkeypatch):
+    monkeypatch.setattr(main, "lade_eintraege", lambda: (0, []))
+    antwort = client.get("/")
+    assert antwort.status_code == 200
+    assert "Noch keine Einträge." in antwort.text
+    assert "nicht geladen" not in antwort.text
 
 
 def test_eingaben_werden_als_text_angezeigt(client, monkeypatch):

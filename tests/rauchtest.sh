@@ -51,6 +51,9 @@ echo "3 Healthcheck erkennt einen Ausfall"
 dc stop db >/dev/null 2>&1
 warte_code /health 503
 warte_status unhealthy
+seite=$(curl -s --max-time 8 "$URL/")
+grep -qF "Einträge können derzeit nicht geladen werden." <<<"$seite" || schluss "Hinweis zu den Einträgen fehlt"
+if grep -qF "Noch keine Einträge" <<<"$seite"; then schluss "Seite behauptet, es gebe keine Einträge"; fi
 ok "Datenbank gestoppt: /health liefert 503, Docker meldet unhealthy"
 dc start db >/dev/null 2>&1
 warte_code /health 200

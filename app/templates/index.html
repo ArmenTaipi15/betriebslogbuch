@@ -34,7 +34,7 @@
     {% for id, text, zeit in eintraege %}
     <li><span class="nr">#{{ id }}</span> <time>{{ zeit.strftime('%d.%m.%Y %H:%M:%S') }}</time> <span>{{ text }}</span></li>
     {% else %}
-    <li class="leer">Noch keine Einträge.</li>
+    <li class="leer">{% if total is none %}Einträge können derzeit nicht geladen werden.{% else %}Noch keine Einträge.{% endif %}</li>
     {% endfor %}
   </ol>
 </main>
