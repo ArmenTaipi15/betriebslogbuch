@@ -147,8 +147,8 @@ def schnitt(a):
         tab = browser.new_page(viewport={"width": B, "height": H})
         tab.set_content(
             "<style>body{margin:0;background:#0b3b3c;color:#fff;font:26px/1.5 'Liberation Sans',Arial;"
-            "padding:200px 110px}h1{font-size:52px;margin:0 0 12px}</style><h1>Betriebslogbuch</h1>"
-            f"Nachweis der Muss-Punkte im laufenden Betrieb<br>{html.escape(a.angaben)}"
+            "padding:150px 110px}h1{font-size:52px;margin:0 0 12px}</style><h1>Betriebslogbuch</h1>"
+            f"Nachweis der Muss-Punkte im laufenden Betrieb<br><br>{html.escape(a.angaben).replace(chr(10), '<br>')}"
         )
         tab.screenshot(path=ordner / "titel.png")
         tab.set_content(

@@ -12,8 +12,11 @@ mkdir -p "$ordner"
 dc() { docker compose -f compose.yaml -f compose.live.yaml "$@"; }
 adresse="${OEFFENTLICH:-$(dc logs --no-log-prefix tunnel 2>/dev/null | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -n 1 || true)}"
 
+live_commit() { curl -s --max-time 10 "$adresse/health" | sed -n 's/.*"commit":"\([0-9a-f]\{7\}\).*/\1/p'; }
+
 szene() { # Nummer Titel Text Eintrag Befehl...
-  local nr="$1" titel="$2" text="$3" eintrag="$4" aufnahme; shift 4
+  local nr="$1" titel="$2" text="$3" eintrag="$4" aufnahme vorher nachher; shift 4
+  vorher=$(live_commit)
   [ -n "$adresse" ] || { echo "Keine öffentliche Adresse. Zuerst: bash scripts/live.sh"; exit 1; }
   rm -f "$ordner/stopp" "$ordner/bereit"
   : > "$ordner/konsole.txt"
@@ -28,6 +31,12 @@ szene() { # Nummer Titel Text Eintrag Befehl...
   "$@" 2>&1 | tee -a "$ordner/konsole.txt" || true
   touch "$ordner/stopp"
   wait "$aufnahme"
+  # Datum und Commit der Szene merken, sie stehen auf dem Titelbild
+  nachher=$(live_commit)
+  [ "$vorher" = "$nachher" ] || vorher="$vorher, danach $nachher"
+  touch "$ordner/aufnahmen.txt"
+  { grep -v "^Szene $nr:" "$ordner/aufnahmen.txt" || true; echo "Szene $nr: $(date +%d.%m.%Y), Commit $vorher"; } | sort > "$ordner/aufnahmen.neu"
+  mv "$ordner/aufnahmen.neu" "$ordner/aufnahmen.txt"
 }
 
 neue_version() { # wird in Szene 5 vor laufender Kamera ausgeführt
@@ -44,6 +53,6 @@ case "${1:-} ${2:-}" in
   "szene 3") szene 3 "Muss-Punkt 2: Keine Zugangsdaten im Repository" "Suche in der ganzen Git-History, mit Gegenprobe." "" bash scripts/nachweis.sh tf03 ;;
   "szene 4") szene 4 "Muss-Punkt 3: Healthcheck" "Ohne Datenbank meldet die App 503 und «unhealthy». Danach erholt sie sich." "" bash scripts/nachweis.sh tf04 ;;
   "szene 5") szene 5 "Muss-Punkt 4: Push bringt neue Version live" "Nach dem Push greift niemand mehr ein. Die Ansage und der Commit rechts wechseln." "" neue_version "${3:?Neuer Text für die Ansage fehlt}" ;;
-  "schnitt ") bash scripts/werkzeug.sh werkzeug/video.py schnitt --ordner "$ordner" --angaben "Aufgenommen am $(date '+%d.%m.%Y') auf $(uname -s), Commit $(git rev-parse --short HEAD)" ;;
+  "schnitt ") bash scripts/werkzeug.sh werkzeug/video.py schnitt --ordner "$ordner" --angaben "$(cat "$ordner/aufnahmen.txt")" ;;
   *) sed -n '2,8p' "$0"; exit 2 ;;
 esac
