@@ -32,7 +32,8 @@ db_status() {
   if [ -n "$db" ]; then docker inspect -f '{{.State.Health.Status}}' "$db"; else echo "gestoppt"; fi
 }
 
-abgelehnt=""
+# Als Tag gespeichert, damit ein Neustart die defekte Version nicht nochmals versucht (siehe version.sh).
+abgelehnt=$(id "$ABLAGE:abgelehnt")
 verschoben=""
 log "Aktualisierer gestartet, Kanal $KANAL, alle ${INTERVALL}s"
 
@@ -71,10 +72,12 @@ while true; do
   beginn=$(date +%s)
   if starte "$KANAL"; then
     log "Live: $nach, gesund nach $(($(date +%s) - beginn))s"
+    docker rmi "$ABLAGE:abgelehnt" >/dev/null 2>&1; abgelehnt=""
     docker image prune -f --filter "label=org.opencontainers.image.title=betriebslogbuch" >/dev/null
   else
     log "FEHLER: $nach wurde nicht gesund. Zurück auf $von"
     abgelehnt="$neu"
+    docker tag "$neu" "$ABLAGE:abgelehnt"
     if starte "$ABLAGE:vorherige"; then
       log "Zurückgerollt: $von läuft wieder. $nach wird nicht nochmals versucht."
     else

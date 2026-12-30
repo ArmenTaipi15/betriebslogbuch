@@ -11,7 +11,11 @@ adresse() { log | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -n 1 
 # Direkt bei Cloudflare nachfragen. Sonst merkt sich das eigene Netz «gibt es nicht».
 im_dns() { curl -s -m 8 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=${1#https://}&type=A" | grep -q '"Status":0'; }
 
+. scripts/version.sh
+waehle_version "${KANAL:-$(sed -n 's/^ *KANAL: \${KANAL:-\(.*\)}/\1/p' compose.live.yaml)}"
 dc up -d
+# Neues Skript übernehmen: Compose merkt nicht, wenn sich nur aktualisierer.sh geändert hat.
+dc up -d --no-deps --force-recreate aktualisierer
 # Kennt Cloudflare den Tunnel nicht mehr, kommt er nie zurück. Nur dann neu erstellen.
 if log | tail -n 4 | grep -c 'Tunnel not found' >/dev/null; then
   echo "Cloudflare kennt den Tunnel nicht mehr. Er wird neu erstellt und erhält eine neue Adresse."

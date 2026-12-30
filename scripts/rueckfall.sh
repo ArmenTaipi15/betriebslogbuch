@@ -21,7 +21,7 @@ protokoll() { dc exec -T aktualisierer cat /protokoll/aktualisierer.log; }
 abbruch() { echo "ABBRUCH: $*"; dc ps -a; dc logs --tail 30 app aktualisierer; exit 1; }
 aufraeumen() {
   dc down -v --remove-orphans >/dev/null 2>&1 || true
-  docker rmi "$KANAL" "$ABLAGE:vorherige" "$ABLAGE:gut" >/dev/null 2>&1 || true
+  docker rmi "$KANAL" "$ABLAGE:vorherige" "$ABLAGE:abgelehnt" "$ABLAGE:gut" >/dev/null 2>&1 || true
 }
 trap aufraeumen EXIT
 aufraeumen
@@ -73,6 +73,14 @@ echo "Seite enthält «$MARKE»: $(curl -s "$URL/" | grep -cF "$MARKE" || true)-
 
 schritt "Wird die defekte Version nochmals versucht? (15 Sekunden warten)"
 sleep 15; echo "Versuche laut Log-Datei: $(protokoll | grep -c 'Neue Version gefunden')"; health
+
+schritt "Alles neu starten wie mit live.sh. Kommt die defekte Version zurück? (15 Sekunden warten)"
+. scripts/version.sh
+waehle_version "$KANAL"
+dc up -d app >/dev/null 2>&1 || true
+dc up -d --no-deps --force-recreate aktualisierer >/dev/null 2>&1
+unset APP_IMAGE
+sleep 15; echo "Versuche laut Log-Datei: $(protokoll | grep -c "Neue Version gefunden")"; health
 
 schritt "Log-Datei aktualisierer.log"
 protokoll
