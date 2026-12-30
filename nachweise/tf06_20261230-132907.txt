@@ -1,0 +1,14 @@
+Testfall TF06, Lauf «Abnahme als Drittperson» 52750102639 auf einer Maschine von GitHub
+Gestartet 30.12.2026 13:29:07
+
+[30.12.2026 13:30:18] Seite des Packages ohne Anmeldung (vom Laptop geprüft): HTTP 200, Version 1.0.0 vorhanden: ja
+
+Auszug aus dem Log des Laufs (Zeiten in UTC), Schritt «Funktion prüfen»:
+12:29:31 {"commit":"3a671f51b2ddf4e37a238af1875b60cb840e8f1c","datenbank":"erreichbar","status":"ok"}
+12:29:31     <li><span class="nr">#1</span> <time>30.12.2026 13:29:31</time> <span>Abnahme als Drittperson</span></li>
+12:29:31 NAME                    IMAGE                                        COMMAND                  SERVICE   CREATED         STATUS                            PORTS
+12:29:31 betriebslogbuch-app-1   ghcr.io/armentaipi15/betriebslogbuch:1.0.0   "gunicorn --bind 0.0…"   app       9 seconds ago   Up 2 seconds (health: starting)   127.0.0.1:8080->8080/tcp
+12:29:31 betriebslogbuch-db-1    postgres:18.7-alpine3.25                     "docker-entrypoint.s…"   db        9 seconds ago   Up 8 seconds (healthy)            
+12:29:31 betriebslogbuch-app-1   ghcr.io/armentaipi15/betriebslogbuch   1.0.0               linux/amd64         b1225c036c1d        139MB               292 years ago
+
+Ergebnis: success
