@@ -14,13 +14,23 @@ cd betriebslogbuch
 docker compose up -d
 ```
 
-Danach <http://localhost:8080> öffnen. Ist der Port belegt: `APP_PORT=8090 docker compose up -d`.
+Danach <http://localhost:8080> öffnen. Ist der Port belegt, einen anderen wählen:
+
+```bash
+APP_PORT=8090 docker compose up -d                 # Linux, macOS, Git Bash
+```
+
+```powershell
+$env:APP_PORT = "8090"; docker compose up -d       # Windows PowerShell
+```
+
+Die App läuft dann unter <http://localhost:8090>.
 Aufräumen inklusive Daten: `docker compose down -v`.
 
 ## Live-Betrieb auf dem Laptop
 
 ```bash
-bash scripts/live.sh        # startet App, Datenbank, Tunnel und Aktualisierer, zeigt die Adresse
+bash scripts/live.sh        # unter Windows in Git Bash. Startet App, Datenbank, Tunnel und Aktualisierer, zeigt die Adresse
 ```
 
 ```mermaid
@@ -52,6 +62,7 @@ flowchart LR
 | `scripts/aktualisierer.sh` | Holt neue Versionen, prüft den Healthcheck, rollt bei Fehlern zurück |
 | `scripts/nachweis.sh` | Führt die Testfälle aus und schreibt Protokolle nach `nachweise/` |
 | `scripts/rueckfall.sh` | Testet mit einer absichtlich defekten Version, ob die alte wiederkommt (TF-09) |
+| `scripts/version.sh` | Verhindert, dass ein Neustart nach einem Rückfall die defekte Version startet |
 | `scripts/sicherung.sh` | Sichert die Datenbank und prüft die Wiederherstellung |
 | `.github/workflows/bauen.yml` | Prüft, baut, testet und veröffentlicht bei jedem Push auf `main` |
 | `.github/workflows/freigeben.yml` | Macht aus einem getesteten Image eine feste Version |
@@ -67,4 +78,6 @@ flowchart LR
 - Ein Update unterbricht die App kurz, weil der alte Container vor dem neuen stoppt.
 - Der Aktualisierer ersetzt nur das App-Image. Änderungen an den Compose-Dateien oder am
   Aktualisierer selbst brauchen auf dem Laptop `git pull` und `bash scripts/live.sh`.
+- Die Pipeline testet nur das Image für Intel/AMD. Das ARM-Image bestand den Rauchtest einmalig mit
+  emuliertem Prozessor, nicht auf einem echten ARM-Gerät.
 - Es gibt keine Anmeldung. Limits begrenzen Missbrauch, verhindern ihn aber nicht.
