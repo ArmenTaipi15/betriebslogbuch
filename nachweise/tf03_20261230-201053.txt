@@ -1,0 +1,25 @@
+Testfall TF03, gestartet 30.12.2026 20:10:53
+Gerät: MINGW64_NT-10.0-26300 x86_64, Docker 29.9.3, Commit im Ordner f55e23e
+
+[30.12.2026 20:10:53] Umfang der History
+27 Commits auf allen Branches
+
+[30.12.2026 20:10:53] Gitleaks über die ganze History
+7:10PM INF 26 commits scanned.
+7:10PM INF scanned ~157114 bytes (157.11 KB) in 2.58s
+7:10PM INF no leaks found
+Exit-Code: 0 (0 = nichts gefunden)
+
+[30.12.2026 20:10:57] Gegenprobe: erkennt Gitleaks einen absichtlichen Token?
+7:10PM INF scanned ~51 bytes (51 bytes) in 42.5ms
+7:10PM WRN leaks found: 1
+Exit-Code: 1 (1 = gefunden, so soll es sein)
+
+[30.12.2026 20:10:58] Kommt das echte Datenbank-Passwort irgendwo in der History vor?
+Länge des Passworts: 64 Zeichen
+Commits, die es enthalten: 0
+
+[30.12.2026 20:10:59] Dateien wie .env oder Schlüssel, die je eingecheckt waren
+Treffer: 0
+
+Beendet 30.12.2026 20:10:59
